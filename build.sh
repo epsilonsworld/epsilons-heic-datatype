@@ -1,0 +1,23 @@
+#!/bin/bash
+# Cross-builds heic.datatype and HEICDecode for AmigaOS 4.1 FE.
+# Set these first:
+#   CROSS      classic toolchain prefix (AmigaLabs adtools, GCC 11, clib4)  e.g. /opt/adtools
+#   SPECROSS   SPE toolchain prefix for the A1222 (GCC 8.5 e500/SPE, clib4 built SPE=yes); optional
+#   SPECS      GCC specs file linking clib4epm.library (see below)
+#   SPESPECS   the same for clib4epmspe.library; optional
+# libheif 1.17.6 (with the EPM patch) and libde265 1.0.15 must be installed in
+# <SDK>/local/clib4 for each toolchain.
+set -e
+mkdir -p build
+"$CROSS/bin/ppc-amigaos-gcc" -mcrt=newlib -O2 -msoft-float -fno-builtin -Wall -nostartfiles -nostdlib -s \
+    -o build/heic.datatype src/heic_dt.c -lgcc
+"$CROSS/bin/ppc-amigaos-g++" -mcrt=clib4 -athread=native -O2 -x c src/heicdecode.c -x none \
+    -o build/HEICDecode ${SPECS:+-specs=$SPECS} -lheif -lde265 -lpthread
+"$CROSS/bin/ppc-amigaos-strip" build/HEICDecode
+if [ -n "$SPECROSS" ]; then
+    "$SPECROSS/bin/ppc-amigaos-g++" -mcrt=clib4 -athread=native -O2 -x c src/heicdecode.c -x none \
+        -o build/HEICDecode.spe ${SPESPECS:+-specs=$SPESPECS} -lheif -lde265 -lpthread
+    "$SPECROSS/bin/ppc-amigaos-strip" build/HEICDecode.spe
+fi
+(cd build && python3 ../descriptors/mkdesc.py)
+ls -l build
