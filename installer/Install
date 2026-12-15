@@ -1,4 +1,4 @@
-; $VER: Install-heic.datatype 53.2 (15.12.2026)
+; $VER: Install-heic.datatype 53.3 (15.12.2026)
 ;
 ; Installer script for heic.datatype - HEIC/HEIF pictures for AmigaOS 4.1
 ; Steven "Epsilon" Jeffery, together with Claude AI. GNU LGPL 3 or later.
@@ -8,7 +8,7 @@
 (set @default-dest "SYS:Classes/DataTypes")
 
 (set #intro
-  (cat "heic.datatype 53.2\n"
+  (cat "heic.datatype 53.3\n"
        "HEIC/HEIF photos for AmigaOS 4.1 Final Edition\n\n"
        "Lets MultiView, MultiViewer and other datatype programs show photos "
        "from iPhones and other phones.\n\n"
@@ -71,17 +71,23 @@
 )
 
 (set #cpu
-  (askchoice
-    (prompt (cat "Detected CPU: " #detected "\n\n"
-                 "Install the HEIC decoder built for:"))
-    (choices "Classic PowerPC (X1000, X5000, Sam440/460, Pegasos II, AmigaOne XE/SE/micro)"
-             "AmigaOne A1222 (SPE)")
-    (default #cpudefault)
-    (help "The photo decoder (HEICDecode) comes in two versions. The A1222's CPU has "
-          "SPE instead of a classic floating-point unit, so it needs its own version; "
-          "the classic version would run very slowly there, and the A1222 version "
-          "doesn't run on other machines. The detected choice is selected; only change "
-          "it if the detection is wrong.")))
+  (if
+    (askbool
+      (prompt (cat "Detected CPU: " #detected "\n\n"
+                   "Which version of the HEIC decoder should be installed?\n\n"
+                   "Classic PowerPC:  X1000, X5000, Sam440, Sam460,\n"
+                   "Pegasos II, AmigaOne XE/SE/micro\n\n"
+                   "A1222:  AmigaOne A1222 (SPE)\n\n"
+                   "The detected one is marked (detected)."))
+      (choices (if (= #cpudefault 0) "Classic PowerPC (detected)" "Classic PowerPC")
+               (if (= #cpudefault 1) "A1222 (detected)" "A1222"))
+      (default (if (= #cpudefault 0) 1 0))
+      (help "The photo decoder (HEICDecode) comes in two versions. The A1222's CPU has "
+            "SPE instead of a classic floating-point unit, so it needs its own version; "
+            "the classic version would run very slowly there, and the A1222 version "
+            "doesn't run on other machines. Only choose the other one if the detection "
+            "is wrong."))
+    0 1))
 
 (if (= #cpu 1)
   (set #helper (tackon #src "A1222/HEICDecode"))
@@ -158,17 +164,25 @@
 (if (exists "ENV:Sys/DefIcons.prefs")
   (run (cat "\"" (tackon #src "DefIconsHEIC") "\" ENV:Sys/DefIcons.prefs >NIL:")))
 
-(if (not (exists "ENVARC:Sys/def_heic.info"))
+; The HEIC icon is made from this system's own JPEG default icon: HEICIcon copies it and
+; replaces the word "JPEG" on it with "HEIC". If that isn't possible (no JPEG icon, or one
+; without a label), the plain picture icon is used. An icon the user made themselves is
+; left alone; one made by an earlier install is made again.
+(if (or (not (exists "ENVARC:Sys/def_heic.info")) (exists "ENVARC:HEICDecode/MadeIcon"))
   (
-    (set #havetemplate 0)
-    (if (exists "ENVARC:Sys/def_picture.info")
-      ((set #template "ENVARC:Sys/def_picture.info") (set #havetemplate 1)))
+    (set #made 0)
     (if (exists "ENVARC:Sys/def_jpeg.info")
-      ((set #template "ENVARC:Sys/def_jpeg.info") (set #havetemplate 1)))
-    (if (= #havetemplate 1)
+      (if (= 0 (run (cat "\"" (tackon #src "HEICIcon") "\" ENVARC:Sys/def_jpeg.info ENVARC:Sys/def_heic.info >NIL:") (safe)))
+        (set #made 1)))
+    (if (and (= #made 0) (exists "ENVARC:Sys/def_picture.info"))
       (
-        (copyfiles (source #template) (dest "ENVARC:Sys") (newname "def_heic.info"))
-        (copyfiles (source #template) (dest "ENV:Sys") (newname "def_heic.info"))
+        (copyfiles (source "ENVARC:Sys/def_picture.info") (dest "ENVARC:Sys") (newname "def_heic.info"))
+        (set #made 1)
+      )
+    )
+    (if (= #made 1)
+      (
+        (copyfiles (source "ENVARC:Sys/def_heic.info") (dest "ENV:Sys"))
         (textfile (dest "ENVARC:HEICDecode/MadeIcon") (append "1"))
       )
     )
@@ -183,4 +197,5 @@
            "Big photos: " (if #fit "fitted to the screen" "full size") "\n\n"
            "HEIC photos now get a picture icon in Workbench and open in "
            "MultiView when double-clicked.\n\n"
-           "Try it now: open a .HEIC photo in MultiView."))
+           "Try it now: open a .HEIC photo in MultiView.")
+      (quiet))
