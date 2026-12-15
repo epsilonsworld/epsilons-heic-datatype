@@ -1,7 +1,6 @@
 /*
  * HEICDecode - helper for heic.datatype (Epsilon's Photo Manager project)
  * Copyright (C) 2026 Steven "Epsilon" Jeffery, together with Claude AI.
- * Licensed under the GNU Lesser General Public License version 3 or later (see COPYING.LESSER).
  * Uses libheif (LGPL 3) and libde265 (LGPL 3).
  *
  * Usage: HEICDecode <in.heic> <out.ppm> [<max width> <max height>]

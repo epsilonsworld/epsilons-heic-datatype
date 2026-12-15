@@ -1,7 +1,6 @@
 /*
  * heic.datatype - HEIC/HEIF picture datatype for AmigaOS 4.1
  * Copyright (C) 2026 Steven "Epsilon" Jeffery, together with Claude AI.
- * Licensed under the GNU Lesser General Public License version 3 or later (see COPYING.LESSER).
  *
  * A picture.datatype subclass. The picture is decoded by the helper program
  * HEICDecode (libheif + libde265, built with clib4), which writes a PPM file to

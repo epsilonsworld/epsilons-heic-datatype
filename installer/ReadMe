@@ -1,0 +1,62 @@
+heic.datatype 53.2 - HEIC/HEIF photos for AmigaOS 4.1 Final Edition
+===================================================================
+By Steven "Epsilon" Jeffery, together with Claude AI. Part of the
+Epsilon's Photo Manager project.
+
+Lets MultiView, MultiViewer and any other program that uses picture
+datatypes show HEIC/HEIF photos from iPhones and other phones. Files are
+recognised by their contents, so the name and extension don't matter.
+HEIC photos also get a picture icon in Workbench and open in MultiView
+when double-clicked.
+
+Install
+-------
+Double-click "Install". The installer:
+  - detects your CPU and selects the matching photo decoder: classic
+    PowerPC (X1000, X5000, Sam440/460, Pegasos II, AmigaOne XE/SE/micro)
+    or the AmigaOne A1222 (SPE). You can change the choice if the
+    detection is wrong.
+  - asks whether big photos should be scaled down to fit the screen
+    (useful with MultiView, which can't zoom out).
+  - installs heic.datatype in SYS:Classes/DataTypes, the descriptors
+    HEIC, HEIX and HEIF in DEVS:DataTypes, and the decoder in
+    SYS:Utilities/HEICDecode.
+  - teaches Workbench (DefIcons) the "heic" file type and gives it a copy
+    of your own JPEG default icon (ENVARC:Sys/def_heic.info). Your
+    DefIcons.prefs is backed up first as DefIcons.prefs.before-heic.
+No reboot is needed.
+
+Remove: double-click "Install" and choose "Remove heic.datatype". This
+also takes the "heic" type out of DefIcons.prefs again.
+
+Settings
+--------
+Fit big photos to the screen on or off (the installer sets this):
+  setenv SAVE HEICDecode/FitScreen 1     (fit to screen)
+  setenv SAVE HEICDecode/FitScreen 0     (full size)
+To keep the decoder somewhere else, set its full path:
+  setenv SAVE HEICDecode/Path Work:Tools/HEICDecode/HEICDecode
+
+How it works
+------------
+The datatype runs the decoder HEICDecode, which decodes the photo with
+libheif and libde265 and writes it to a temporary file in T: (about 36 MB
+for a 12-megapixel photo, deleted straight away). The decoder carries its
+own private copy of the C library in its Libs drawer; nothing in SYS:Libs
+is used or changed.
+
+Notes
+-----
+- Phototonic (EPM) does not need this; it reads HEIC itself.
+- Rotation and mirroring stored in the photo are applied. Only the main
+  picture is shown (not burst frames, depth maps or HDR gain maps), in
+  8-bit colour.
+- If a photo won't open, run the decoder in a Shell to see why:
+    SYS:Utilities/HEICDecode/HEICDecode Work:Photos/IMG_1234.HEIC RAM:test.ppm
+
+Licences
+--------
+GNU LGPL 3 or later; source in the Source drawer and at
+https://github.com/epsilonsworld/epsilons-heic-datatype
+HEICDecode includes libheif 1.17.6 (patched for iPhone photos) and
+libde265 1.0.15 (both GNU LGPL 3) and clib4 (BSD licence).

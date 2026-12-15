@@ -9,8 +9,11 @@
 # <SDK>/local/clib4 for each toolchain.
 set -e
 mkdir -p build
-"$CROSS/bin/ppc-amigaos-gcc" -mcrt=newlib -O2 -msoft-float -fno-builtin -Wall -nostartfiles -nostdlib -s \
-    -o build/heic.datatype src/heic_dt.c -lgcc
+# plain C, no C library; not stripped with -s: AmigaOS needs the relocation sections
+NOLIBC="-mcrt=newlib -O2 -msoft-float -fno-builtin -Wall -nostartfiles -nostdlib"
+"$CROSS/bin/ppc-amigaos-gcc" $NOLIBC -o build/heic.datatype src/heic_dt.c -lgcc
+"$CROSS/bin/ppc-amigaos-gcc" $NOLIBC -o build/CPUCheck src/cpucheck.c -lgcc
+"$CROSS/bin/ppc-amigaos-gcc" $NOLIBC -o build/DefIconsHEIC src/deficonsheic.c -lgcc
 "$CROSS/bin/ppc-amigaos-g++" -mcrt=clib4 -athread=native -O2 -x c src/heicdecode.c -x none \
     -o build/HEICDecode ${SPECS:+-specs=$SPECS} -lheif -lde265 -lpthread
 "$CROSS/bin/ppc-amigaos-strip" build/HEICDecode

@@ -21,6 +21,20 @@ Claude AI. Part of the Epsilon's Photo Manager project. Binaries:
 - Rotation and mirroring stored in the photo are applied. Only the main picture is shown, in
   8-bit colour.
 
+## Installing
+
+The release archive has an Installer script (`installer/Install`) for the standard AmigaOS
+Installer. It detects the CPU (`src/cpucheck.c`: an A1222 reports CPU model `P10XX`) and
+preselects the classic or SPE decoder, lets the user change that choice, asks about fitting
+photos to the screen, and copies everything. It also adds a `heic` file type to
+`ENVARC:Sys/DefIcons.prefs` under `picture` (`src/deficonsheic.c`, after a backup) and copies the
+system's own `def_jpeg.info` to `def_heic.info`, so HEIC files get a picture icon that opens
+them in MultiView. Choosing "Remove" undoes all of it.
+
+Release layout: `Install`, `Install.info`, `ReadMe`, and `Files/` holding `Classes/DataTypes/heic.datatype`,
+`Devs/DataTypes/HEIC|HEIX|HEIF`, `Classic/HEICDecode/` and `A1222/HEICDecode/` (each with its
+`Libs/clib4epm[spe].library`), `CPUCheck` and `DefIconsHEIC`.
+
 ## Settings
 
 Environment variables (use `setenv SAVE` to keep them):
