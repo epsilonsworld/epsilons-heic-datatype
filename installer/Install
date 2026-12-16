@@ -1,4 +1,4 @@
-; $VER: Install-heic.datatype 53.3 (15.12.2026)
+; $VER: Install-heic.datatype 53.4 (16.12.2026)
 ;
 ; Installer script for heic.datatype - HEIC/HEIF pictures for AmigaOS 4.1
 ; Steven "Epsilon" Jeffery, together with Claude AI. GNU LGPL 3 or later.
@@ -8,7 +8,7 @@
 (set @default-dest "SYS:Classes/DataTypes")
 
 (set #intro
-  (cat "heic.datatype 53.3\n"
+  (cat "heic.datatype 53.4\n"
        "HEIC/HEIF photos for AmigaOS 4.1 Final Edition\n\n"
        "Lets MultiView, MultiViewer and other datatype programs show photos "
        "from iPhones and other phones.\n\n"

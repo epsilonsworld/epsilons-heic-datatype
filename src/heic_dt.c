@@ -32,8 +32,8 @@
 
 #define LIBNAME   "heic.datatype"
 #define VERSION   53
-#define REVISION  2
-#define VSTRING   "heic.datatype 53.2 (15.12.2026)"
+#define REVISION  4
+#define VSTRING   "heic.datatype 53.4 (16.12.2026)"
 #define DEFAULT_HELPER "SYS:Utilities/HEICDecode/HEICDecode"
 
 static const char verstag[] __attribute__((used)) = "$VER: " VSTRING " Steven \"Epsilon\" Jeffery, together with Claude AI";
@@ -181,10 +181,10 @@ static int32 load_picture(Class *cl, Object *obj)
                                TAG_DONE);
 
         const uint32 rowbytes = w * 3;
-        uint32 rows = (256 * 1024) / rowbytes;
+        uint32 rows = (64 * 1024) / rowbytes;   /* 64 KB Reads: large ones went wrong on a FAT USB stick */
         if (rows < 1) rows = 1;
         if (rows > h) rows = h;
-        uint8 *buf = IExec->AllocVecTags(rowbytes * rows, AVT_Type, MEMF_PRIVATE, TAG_DONE);
+        uint8 *buf = IExec->AllocVecTags(rowbytes * rows, AVT_Type, MEMF_SHARED, TAG_DONE);
         if (!buf) {
             err = ERROR_NO_FREE_STORE;
         } else {

@@ -16,17 +16,38 @@
  * picture is shown at half size or less, the decoder's deblocking and SAO
  * filters are skipped: their effect is far below one output pixel.
  * Pictures that aren't 8-bit YCbCr still go through libheif's conversion.
+ *
+ * 1.3: the file is read into memory with one read. libheif read it in small pieces with
+ * about 2000 seeks for one iPhone photo, which over USB (CrossDOS) cost 10 seconds and more.
+ * With HEICDECODE_TIME set (setenv HEICDECODE_TIME 1) the time of each stage is printed.
  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <libheif/heif.h>
+#include <sys/time.h>
+
+static int timing;
+static double t0;
+static double now_ms(void) { struct timeval tv; gettimeofday(&tv, NULL); return tv.tv_sec * 1000.0 + tv.tv_usec / 1000.0; }
+static void stage(const char *what) { if (timing) { double t = now_ms(); fprintf(stderr, "HEICDecode: %-28s %6.0f ms\n", what, t - t0); t0 = t; } }
 #ifdef __amigaos4__
 #include <proto/exec.h>
 #include <proto/dos.h>
 #endif
 
-static const char ver[] __attribute__((used)) = "$VER: HEICDecode 1.2 (15.12.2026)";
+static unsigned char *data;   /* the whole file */
+static void free_data(void)
+{
+#ifdef __amigaos4__
+    if (data) IExec->FreeVec(data);
+#else
+    free(data);
+#endif
+    data = NULL;
+}
+
+static const char ver[] __attribute__((used)) = "$VER: HEICDecode 1.3 (16.12.2026)";
 
 extern int heif_epm_skip_loop_filters;   /* EPM patch in libheif's libde265 plugin */
 
@@ -162,10 +183,62 @@ int main(int argc, char **argv)
     /* libheif's own decoding threads run outside clib4 and crashed when they ended */
     heif_context_set_max_decoding_threads(ctx, 0);
 
-    struct heif_error e = heif_context_read_from_file(ctx, argv[1], NULL);
+    /* the whole file in one read: libheif's own file reading seeks thousands of times */
+    timing = getenv("HEICDECODE_TIME") != NULL;
+    t0 = now_ms();
+    long size = 0;
+#ifdef __amigaos4__
+    {
+        /* AmigaDOS directly: clib4's fseek/ftell/fread gave wrong data on a FAT (CrossDOS)
+           USB stick, and this is also the shortest path to the file system */
+        BPTR fh = IDOS->Open(argv[1], MODE_OLDFILE);
+        if (fh) {
+            int64 sz = IDOS->GetFileSize(fh);
+            if (sz > 0 && sz < 0x7fffffff) {
+                size = (long)sz;
+                /* shared memory: a big Read goes straight from the USB/disk driver into this
+                   buffer (its own task), and with clib4's private malloc memory the data
+                   never arrived (all zeros in QEMU) */
+                data = IExec->AllocVecTags(size, AVT_Type, MEMF_SHARED, TAG_DONE);
+                if (data) {
+                    long got = 0;
+                    while (got < size) {
+                        /* 64 KB at a time: one Read of the whole file came back wrong from a
+                           FAT USB stick (later parts written over the start of the buffer) */
+                        long want = size - got > 65536 ? 65536 : size - got;
+                        int32 n = IDOS->Read(fh, data + got, want);
+                        if (n <= 0) break;
+                        got += n;
+                    }
+                    if (got != size) { IExec->FreeVec(data); data = NULL; }
+                }
+            }
+            IDOS->Close(fh);
+        }
+    }
+#else
+    {
+        FILE *in = fopen(argv[1], "rb");
+        if (in) {
+            if (fseek(in, 0, SEEK_END) == 0 && (size = ftell(in)) > 0 && fseek(in, 0, SEEK_SET) == 0) {
+                data = malloc(size);
+                if (data && fread(data, 1, size, in) != (size_t)size) { free(data); data = NULL; }
+            }
+            fclose(in);
+        }
+    }
+#endif
+    if (!data) {
+        fprintf(stderr, "HEICDecode: cannot read %s\n", argv[1]);
+        heif_context_free(ctx);
+        return 10;
+    }
+    stage("read file");
+    struct heif_error e = heif_context_read_from_memory_without_copy(ctx, data, size, NULL);
     if (e.code) {
         fprintf(stderr, "HEICDecode: cannot read %s: %s\n", argv[1], e.message);
         heif_context_free(ctx);
+        free_data();
         return 10;
     }
     struct heif_image_handle *h = NULL;
@@ -173,6 +246,7 @@ int main(int argc, char **argv)
     if (e.code) {
         fprintf(stderr, "HEICDecode: no image in %s: %s\n", argv[1], e.message);
         heif_context_free(ctx);
+        free_data();
         return 10;
     }
 
@@ -192,6 +266,7 @@ int main(int argc, char **argv)
     enum heif_chroma pch = heif_chroma_undefined;
     if (heif_image_handle_get_preferred_decoding_colorspace(h, &pcs, &pch).code == 0 && pcs == heif_colorspace_YCbCr)
         e = heif_decode_image(h, &img, heif_colorspace_YCbCr, pch, NULL);
+    stage("decode");
     if (img && e.code == 0 && heif_image_get_colorspace(img) == heif_colorspace_YCbCr
         && heif_image_get_bits_per_pixel_range(img, heif_channel_Y) == 8
         && (heif_image_get_chroma_format(img) == heif_chroma_monochrome
@@ -200,7 +275,7 @@ int main(int argc, char **argv)
         hgt = heif_image_get_height(img, heif_channel_Y);
         fit(w, hgt, maxw, maxh, &ow, &oh);
         out = ycbcr_to_rgb(img, w, hgt, ow, oh);
-        if (!out) { fprintf(stderr, "HEICDecode: out of memory\n"); heif_image_release(img); heif_image_handle_release(h); heif_context_free(ctx); return 20; }
+        if (!out) { fprintf(stderr, "HEICDecode: out of memory\n"); heif_image_release(img); heif_image_handle_release(h); heif_context_free(ctx); free_data(); return 20; }
     } else {
         /* anything else (10-bit, RGB, alpha...): let libheif convert it */
         if (img) heif_image_release(img);   /* decoded, but not 8-bit: rare */
@@ -210,6 +285,7 @@ int main(int argc, char **argv)
             fprintf(stderr, "HEICDecode: cannot decode %s: %s\n", argv[1], e.message);
             heif_image_handle_release(h);
             heif_context_free(ctx);
+            free_data();
             return 10;
         }
         w = heif_image_get_width(img, heif_channel_interleaved);
@@ -220,6 +296,7 @@ int main(int argc, char **argv)
         if (!out) { ow = w; oh = hgt; }
     }
 
+    stage("scale and convert");
     int rc = 0;
     FILE *f = fopen(argv[2], "wb");
     if (!f) {
@@ -246,9 +323,11 @@ int main(int argc, char **argv)
         if (rc)
             remove(argv[2]);
     }
+    stage("write picture");
     free(out);
     heif_image_release(img);
     heif_image_handle_release(h);
     heif_context_free(ctx);
+    free_data();   /* after the context: it read from this memory */
     return rc;
 }

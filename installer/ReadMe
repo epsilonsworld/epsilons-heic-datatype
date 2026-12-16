@@ -1,4 +1,4 @@
-heic.datatype 53.2 - HEIC/HEIF photos for AmigaOS 4.1 Final Edition
+heic.datatype 53.4 - HEIC/HEIF photos for AmigaOS 4.1 Final Edition
 ===================================================================
 By Steven "Epsilon" Jeffery, together with Claude AI. Part of the
 Epsilon's Photo Manager project.
@@ -53,6 +53,9 @@ Notes
   8-bit colour.
 - If a photo won't open, run the decoder in a Shell to see why:
     SYS:Utilities/HEICDecode/HEICDecode Work:Photos/IMG_1234.HEIC RAM:test.ppm
+- To see where the time goes, set HEICDECODE_TIME first; the decoder then
+  prints how long reading, decoding, scaling and writing took:
+    setenv HEICDECODE_TIME 1
 
 Licences
 --------

@@ -6,8 +6,11 @@
 #   SPECS      GCC specs file linking clib4epm.library (see below)
 #   SPESPECS   the same for clib4epmspe.library; optional
 #   ZLIB       a zlib source directory (for HEICIcon, built with newlib)
-# libheif 1.17.6 (with the EPM patch) and libde265 1.0.15 must be installed in
-# <SDK>/local/clib4 for each toolchain.
+#   HEIF       prefix where libheif 1.17.6 (with the EPM patch) and libde265 1.0.15 are
+#              installed for the classic toolchain (include/, lib/)
+#   SPEHEIF    the same for the SPE toolchain
+# Build both with buildlibs.sh (no -mlongcall): every call stays a direct
+# branch, which makes decoding noticeably faster.
 set -e
 mkdir -p build
 # plain C, no C library; not stripped with -s: AmigaOS needs the relocation sections
@@ -19,12 +22,12 @@ NOLIBC="-mcrt=newlib -O2 -msoft-float -fno-builtin -Wall -nostartfiles -nostdlib
 "$CROSS/bin/ppc-amigaos-gcc" -mcrt=newlib -O2 -I"$ZLIB" -o build/HEICIcon src/heicicon.c \
     "$ZLIB"/adler32.c "$ZLIB"/compress.c "$ZLIB"/crc32.c "$ZLIB"/deflate.c "$ZLIB"/inflate.c \
     "$ZLIB"/inffast.c "$ZLIB"/inftrees.c "$ZLIB"/trees.c "$ZLIB"/uncompr.c "$ZLIB"/zutil.c
-"$CROSS/bin/ppc-amigaos-g++" -mcrt=clib4 -athread=native -O2 -x c src/heicdecode.c -x none \
-    -o build/HEICDecode ${SPECS:+-specs=$SPECS} -lheif -lde265 -lpthread
+"$CROSS/bin/ppc-amigaos-g++" -mcrt=clib4 -athread=native -O2 -I"$HEIF/include" -x c src/heicdecode.c -x none \
+    -o build/HEICDecode ${SPECS:+-specs=$SPECS} "$HEIF/lib/libheif.a" "$HEIF/lib/libde265.a" -lpthread
 "$CROSS/bin/ppc-amigaos-strip" build/HEICDecode
 if [ -n "$SPECROSS" ]; then
-    "$SPECROSS/bin/ppc-amigaos-g++" -mcrt=clib4 -athread=native -O2 -x c src/heicdecode.c -x none \
-        -o build/HEICDecode.spe ${SPESPECS:+-specs=$SPESPECS} -lheif -lde265 -lpthread
+    "$SPECROSS/bin/ppc-amigaos-g++" -mcrt=clib4 -athread=native -O2 -I"$SPEHEIF/include" -x c src/heicdecode.c -x none \
+        -o build/HEICDecode.spe ${SPESPECS:+-specs=$SPESPECS} "$SPEHEIF/lib/libheif.a" "$SPEHEIF/lib/libde265.a" -lpthread
     "$SPECROSS/bin/ppc-amigaos-strip" build/HEICDecode.spe
 fi
 (cd build && python3 ../descriptors/mkdesc.py)
