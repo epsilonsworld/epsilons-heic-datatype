@@ -1,5 +1,5 @@
 /*
- * HEICDecode - helper for heic.datatype (Epsilon's Photo Manager project)
+ * HEICDecode - helper for heic.datatype
  * Copyright (C) 2026 Steven "Epsilon" Jeffery, together with Claude AI.
  * Uses libheif (LGPL 3) and libde265 (LGPL 3).
  *

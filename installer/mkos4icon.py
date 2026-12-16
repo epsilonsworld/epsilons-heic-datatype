@@ -3,6 +3,7 @@
 
   mkos4icon.py install <out.info>   installer script icon (project, default tool Installer)
   mkos4icon.py drawer  <out.info>   drawer icon for the package's main drawer
+  mkos4icon.py readme  <out.info>   ReadMe text icon (project, default tool MultiView)
 
 Writes a classic DiskObject (with a 4-colour planar fallback image) followed by an
 OS 4 FORM ICON: FACE + two zlib-compressed 64x64 ARGB images (normal, selected).
@@ -127,6 +128,22 @@ def art_drawer():
     label(c, 19, 41, 26, 10)
     return shadow(to_pil(s))
 
+def art_readme():
+    s, c = surface()
+    # a sheet of paper with a folded corner and lines of text
+    c.move_to(12, 4); c.line_to(42, 4); c.line_to(52, 14); c.line_to(52, 60); c.line_to(12, 60); c.close_path()
+    c.set_source(lin(0, 4, 0, 60, (0, (1, 1, 1, 1)), (1, (0.88, 0.90, 0.93, 1)))); c.fill_preserve()
+    c.set_source_rgba(0.45, 0.48, 0.55, 1); c.set_line_width(0.8); c.stroke()
+    c.move_to(42, 4); c.line_to(42, 14); c.line_to(52, 14); c.close_path()
+    c.set_source_rgba(0.78, 0.81, 0.86, 1); c.fill_preserve()
+    c.set_source_rgba(0.45, 0.48, 0.55, 1); c.stroke()
+    c.set_line_width(1.6)
+    for i, y in enumerate((12, 17, 22, 27, 32, 37)):
+        c.move_to(17, y); c.line_to(38 if i < 2 else (47 if i % 3 else 41), y)
+        c.set_source_rgba(0.35, 0.40, 0.50, 1); c.stroke()
+    label(c, 17, 45, 26, 10)
+    return shadow(to_pil(s))
+
 def selected(im):
     """OS4-style selected state: slightly darker, with a yellow glow around the shape."""
     dark = ImageEnhance.Brightness(im).enhance(0.78)
@@ -195,6 +212,9 @@ if __name__ == '__main__':
     if kind == 'install':
         im = art_install()
         data = diskobject('project', im, selected(im), 'SYS:Utilities/Installer', ['APPNAME=heic.datatype', 'MINUSER=AVERAGE'])
+    elif kind == 'readme':
+        im = art_readme()
+        data = diskobject('project', im, selected(im), 'SYS:Utilities/MultiView')
     else:
         im = art_drawer()
         data = diskobject('drawer', im, selected(im))

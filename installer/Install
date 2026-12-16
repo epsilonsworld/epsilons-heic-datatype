@@ -12,6 +12,8 @@
        "HEIC/HEIF photos for AmigaOS 4.1 Final Edition\n\n"
        "Lets MultiView, MultiViewer and other datatype programs show photos "
        "from iPhones and other phones.\n\n"
+       "Two decoders included: classic PowerPC (X1000, X5000, Sam440/460 and others)\n"
+       "and a native SPE build for the AmigaOne A1222.\n\n"
        "By Steven \"Epsilon\" Jeffery, together with Claude AI."))
 
 (if (< (/ (getversion "exec.library" (resident)) 65536) 53)

@@ -4,7 +4,7 @@ A picture datatype for **HEIC/HEIF photos** (iPhones and other phones) on AmigaO
 Edition, so MultiView and any other program that uses picture datatypes can show them.
 
 By Steven "Epsilon" Jeffery ([epsilonsworld.com](https://epsilonsworld.com)), together with
-Claude AI. Part of the Epsilon's Photo Manager project. Binaries:
+Claude AI. Binaries:
 [downloads.epsilonsworld.com](https://downloads.epsilonsworld.com).
 
 ## How it works
@@ -46,10 +46,10 @@ Environment variables (use `setenv SAVE` to keep them):
 
 ## Building
 
-Cross-compiled on Linux; see `build.sh`. libheif 1.17.6 needs the EPM patch to read photos
+Cross-compiled on Linux; see `build.sh`. libheif 1.17.6 needs the patch in `patches/` to read photos
 from recent iPhones, and the helper links its own copy of clib4 (`clib4epm.library`, or
-`clib4epmspe.library` on the A1222) through a GCC specs file. The patches, the library build
-script and an example specs file are in
+`clib4epmspe.library` on the A1222) through a GCC specs file. The libheif and clib4 patches are
+in `patches/`; the library build script (`buildlibs.sh` here) and an example specs file are also in
 [epsilonsworld/amiga-qt6](https://github.com/epsilonsworld/amiga-qt6/tree/epsilonsworld/epsilonsworld/epm).
 
 ## Licence

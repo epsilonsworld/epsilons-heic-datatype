@@ -1,13 +1,36 @@
 heic.datatype 53.4 - HEIC/HEIF photos for AmigaOS 4.1 Final Edition
 ===================================================================
-By Steven "Epsilon" Jeffery, together with Claude AI. Part of the
-Epsilon's Photo Manager project.
+By Steven "Epsilon" Jeffery, together with Claude AI.
+https://downloads.epsilonsworld.com
 
 Lets MultiView, MultiViewer and any other program that uses picture
 datatypes show HEIC/HEIF photos from iPhones and other phones. Files are
 recognised by their contents, so the name and extension don't matter.
 HEIC photos also get a picture icon in Workbench and open in MultiView
 when double-clicked.
+
+Built for every AmigaOS 4.1 machine, A1222 included
+---------------------------------------------------
+The photo decoder comes in two builds in the same archive:
+  - classic PowerPC: AmigaOne X1000, X5000, Sam440/460, Pegasos II,
+    AmigaOne XE/SE/micro
+  - AmigaOne A1222 (Tabor): a native SPE build. The A1222's e500 CPU has
+    no classic floating point unit, so ordinary PowerPC programs that use
+    floating point run very slowly on it. The SPE build doesn't have that
+    problem.
+The installer detects which machine it is on and picks the right one.
+
+System requirements
+-------------------
+  - AmigaOS 4.1 Final Edition.
+  - Nothing else: no Enhancer Software, no clib4 or other libraries to
+    install. The decoder brings its own private copy of the C library.
+  - Free space in T: (normally RAM:) for the decoded picture while it
+    opens: about 36 MB for a 12-megapixel photo at full size, less when
+    photos are fitted to the screen.
+  - About 4.5 MB of disk space on the system partition.
+Tested on an AmigaOne X1000, an AmigaOne A1222, and AmigaOS 4.1 Final
+Edition in QEMU (Sam460ex) without Enhancer Software.
 
 Install
 -------
@@ -47,7 +70,6 @@ is used or changed.
 
 Notes
 -----
-- Phototonic (EPM) does not need this; it reads HEIC itself.
 - Rotation and mirroring stored in the photo are applied. Only the main
   picture is shown (not burst frames, depth maps or HDR gain maps), in
   8-bit colour.
@@ -62,4 +84,5 @@ Licences
 GNU LGPL 3 or later; source in the Source drawer and at
 https://github.com/epsilonsworld/epsilons-heic-datatype
 HEICDecode includes libheif 1.17.6 (patched for iPhone photos) and
-libde265 1.0.15 (both GNU LGPL 3) and clib4 (BSD licence).
+libde265 1.0.15 (both GNU LGPL 3) and clib4 (BSD licence). The patches
+made to libheif and clib4 are in Source/patches.

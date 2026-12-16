@@ -32,5 +32,6 @@ if [ -n "$SPECROSS" ]; then
 fi
 (cd build && python3 ../descriptors/mkdesc.py)
 python3 installer/mkos4icon.py install build/Install.info
-python3 installer/mkos4icon.py drawer build/EPM-HEIC-Datatype.info
+python3 installer/mkos4icon.py drawer build/EpsilonsHEICDatatype.info
+python3 installer/mkos4icon.py readme build/ReadMe.info
 ls -l build
