@@ -12,8 +12,8 @@
        "HEIC/HEIF photos for AmigaOS 4.1 Final Edition\n\n"
        "Lets MultiView, MultiViewer and other datatype programs show photos "
        "from iPhones and other phones.\n\n"
-       "Two decoders included: classic PowerPC (X1000, X5000, Sam440/460 and others)\n"
-       "and a native SPE build for the AmigaOne A1222.\n\n"
+       "Two decoders included: one for PowerPC CPUs with an FPU (X1000, X5000,\n"
+       "Sam440/460 and others) and a native SPE build for the AmigaOne A1222.\n\n"
        "By Steven \"Epsilon\" Jeffery, together with Claude AI."))
 
 (if (< (/ (getversion "exec.library" (resident)) 65536) 53)
@@ -57,7 +57,7 @@
 )
 
 ;---------------------------------------------------------------- CPU
-; CPUCheck sets the variable HEICCPUType to "spe" (A1222) or "classic"
+; CPUCheck sets the variable HEICCPUType to "spe" (A1222) or "fpu"
 (run (cat "\"" (tackon #src "CPUCheck") "\" >NIL:") (safe))
 (set #cputype (getenv "HEICCPUType"))
 (run "C:UnSetEnv HEICCPUType" (safe))
@@ -67,7 +67,7 @@
     (set #cpudefault 1)
   )
   (
-    (set #detected "classic PowerPC with FPU")
+    (set #detected "PowerPC with FPU")
     (set #cpudefault 0)
   )
 )
@@ -77,23 +77,23 @@
     (askbool
       (prompt (cat "Detected CPU: " #detected "\n\n"
                    "Which version of the HEIC decoder should be installed?\n\n"
-                   "Classic PowerPC:  X1000, X5000, Sam440, Sam460,\n"
+                   "PowerPC with FPU:  X1000, X5000, Sam440, Sam460,\n"
                    "Pegasos II, AmigaOne XE/SE/micro\n\n"
-                   "A1222:  AmigaOne A1222 (SPE)\n\n"
+                   "A1222 (SPE):  AmigaOne A1222\n\n"
                    "The detected one is marked (detected)."))
-      (choices (if (= #cpudefault 0) "Classic PowerPC (detected)" "Classic PowerPC")
-               (if (= #cpudefault 1) "A1222 (detected)" "A1222"))
+      (choices (if (= #cpudefault 0) "PowerPC with FPU (detected)" "PowerPC with FPU")
+               (if (= #cpudefault 1) "A1222 SPE (detected)" "A1222 SPE"))
       (default (if (= #cpudefault 0) 1 0))
       (help "The photo decoder (HEICDecode) comes in two versions. The A1222's CPU has "
-            "SPE instead of a classic floating-point unit, so it needs its own version; "
-            "the classic version would run very slowly there, and the A1222 version "
+            "SPE instead of a standard PowerPC floating-point unit, so it needs its own version; "
+            "the FPU version would run very slowly there, and the A1222 version "
             "doesn't run on other machines. Only choose the other one if the detection "
             "is wrong."))
     0 1))
 
 (if (= #cpu 1)
   (set #helper (tackon #src "A1222/HEICDecode"))
-  (set #helper (tackon #src "Classic/HEICDecode")))
+  (set #helper (tackon #src "PowerPC/HEICDecode")))
 
 ;---------------------------------------------------------------- fit to screen
 (set #fit
@@ -126,7 +126,7 @@
   (dest "DEVS:DataTypes")
   (all))
 
-; a fresh helper drawer, so switching between the classic and A1222 versions leaves nothing behind
+; a fresh helper drawer, so switching between the FPU and A1222 versions leaves nothing behind
 (run "C:Delete >NIL: SYS:Utilities/HEICDecode ALL QUIET FORCE" (safe))
 (makedir "SYS:Utilities/HEICDecode")
 (copyfiles
@@ -195,7 +195,7 @@
 (run "C:AddDataTypes >NIL: DEVS:DataTypes/HEIC DEVS:DataTypes/HEIX DEVS:DataTypes/HEIF")
 
 (exit (cat "heic.datatype is installed and ready to use; no reboot is needed.\n\n"
-           "HEIC decoder: " (if (= #cpu 1) "A1222 (SPE)" "classic PowerPC") "\n"
+           "HEIC decoder: " (if (= #cpu 1) "A1222 (SPE)" "PowerPC with FPU") "\n"
            "Big photos: " (if #fit "fitted to the screen" "full size") "\n\n"
            "HEIC photos now get a picture icon in Workbench and open in "
            "MultiView when double-clicked.\n\n"

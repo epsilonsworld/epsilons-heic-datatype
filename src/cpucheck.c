@@ -3,8 +3,8 @@
  * Copyright (C) 2026 Steven "Epsilon" Jeffery, together with Claude AI. GNU LGPL 3 or later.
  *
  * Prints the CPU model and sets the global variable HEICCPUType to "spe" on an e500
- * CPU with SPE instead of a classic FPU (AmigaOne A1222, P1022 = CPUTYPE_P10XX), or
- * "classic" on everything else. Always returns 0. TESTSPE pretends to be an A1222.
+ * CPU with SPE instead of a standard PowerPC FPU (AmigaOne A1222, P1022 = CPUTYPE_P10XX), or
+ * "fpu" on everything else. Always returns 0. TESTSPE pretends to be an A1222.
  */
 #include <exec/exec.h>
 #include <exec/exectags.h>
@@ -48,8 +48,8 @@ int32 _start(STRPTR args, int32 arglen, struct ExecBase *sysbase)
     const int spe = testspe || (model == CPUTYPE_P10XX) ||
                     (name && (has(name, "P10") || has(name, "e500")));
     IDOS->Printf("CPU: %s (model %lu) - %s\n", name ? name : "unknown", model,
-                 spe ? "SPE (A1222)" : "classic PowerPC FPU");
-    IDOS->SetVar("HEICCPUType", spe ? "spe" : "classic", -1, GVF_GLOBAL_ONLY);
+                 spe ? "SPE (A1222)" : "PowerPC with FPU");
+    IDOS->SetVar("HEICCPUType", spe ? "spe" : "fpu", -1, GVF_GLOBAL_ONLY);
     IExec->DropInterface((struct Interface *)IDOS);
     IExec->CloseLibrary(DOSBase);
     return RETURN_OK;

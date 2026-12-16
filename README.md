@@ -10,7 +10,7 @@ Claude AI. Binaries:
 ## How it works
 
 - `heic.datatype` is a small `picture.datatype` subclass in plain C, with no C library, so the
-  same file runs on classic PowerPC machines (X1000, X5000, Sam460) and on the A1222.
+  same file runs on PowerPC machines with an FPU (X1000, X5000, Sam460) and on the A1222.
 - It runs the helper **HEICDecode**, which decodes the photo with
   [libheif](https://github.com/strukturag/libheif) and
   [libde265](https://github.com/strukturag/libde265) and writes a PPM file to `T:`; the datatype
@@ -25,14 +25,14 @@ Claude AI. Binaries:
 
 The release archive has an Installer script (`installer/Install`) for the standard AmigaOS
 Installer. It detects the CPU (`src/cpucheck.c`: an A1222 reports CPU model `P10XX`) and
-preselects the classic or SPE decoder, lets the user change that choice, asks about fitting
+preselects the FPU or SPE decoder, lets the user change that choice, asks about fitting
 photos to the screen, and copies everything. It also adds a `heic` file type to
 `ENVARC:Sys/DefIcons.prefs` under `picture` (`src/deficonsheic.c`, after a backup) and copies the
 system's own `def_jpeg.info` to `def_heic.info`, so HEIC files get a picture icon that opens
 them in MultiView. Choosing "Remove" undoes all of it.
 
 Release layout: `Install`, `Install.info`, `ReadMe`, and `Files/` holding `Classes/DataTypes/heic.datatype`,
-`Devs/DataTypes/HEIC|HEIX|HEIF`, `Classic/HEICDecode/` and `A1222/HEICDecode/` (each with its
+`Devs/DataTypes/HEIC|HEIX|HEIF`, `PowerPC/HEICDecode/` and `A1222/HEICDecode/` (each with its
 `Libs/clib4epm[spe].library`), `CPUCheck` and `DefIconsHEIC`.
 
 ## Settings

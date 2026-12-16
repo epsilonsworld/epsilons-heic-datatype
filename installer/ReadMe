@@ -12,10 +12,10 @@ when double-clicked.
 Built for every AmigaOS 4.1 machine, A1222 included
 ---------------------------------------------------
 The photo decoder comes in two builds in the same archive:
-  - classic PowerPC: AmigaOne X1000, X5000, Sam440/460, Pegasos II,
+  - PowerPC with FPU: AmigaOne X1000, X5000, Sam440/460, Pegasos II,
     AmigaOne XE/SE/micro
   - AmigaOne A1222 (Tabor): a native SPE build. The A1222's e500 CPU has
-    no classic floating point unit, so ordinary PowerPC programs that use
+    no standard PowerPC floating point unit, so ordinary PowerPC programs that use
     floating point run very slowly on it. The SPE build doesn't have that
     problem.
 The installer detects which machine it is on and picks the right one.
@@ -35,8 +35,8 @@ Edition in QEMU (Sam460ex) without Enhancer Software.
 Install
 -------
 Double-click "Install". The installer:
-  - detects your CPU and selects the matching photo decoder: classic
-    PowerPC (X1000, X5000, Sam440/460, Pegasos II, AmigaOne XE/SE/micro)
+  - detects your CPU and selects the matching photo decoder: PowerPC
+    with FPU (X1000, X5000, Sam440/460, Pegasos II, AmigaOne XE/SE/micro)
     or the AmigaOne A1222 (SPE). You can change the choice if the
     detection is wrong.
   - asks whether big photos should be scaled down to fit the screen
