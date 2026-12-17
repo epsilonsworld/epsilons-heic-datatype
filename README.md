@@ -52,6 +52,12 @@ from recent iPhones, and the helper links its own copy of clib4 (`clib4epm.libra
 in `patches/`; the library build script (`buildlibs.sh` here) and an example specs file are also in
 [epsilonsworld/amiga-qt6](https://github.com/epsilonsworld/amiga-qt6/tree/epsilonsworld/epsilonsworld/epm).
 
+For the A1222, clib4 is built with `SPE=yes` and must be compiled with
+`-fno-shrink-wrap -fno-shrink-wrap-separate -ffixed-r11`. clib4's SPE build step (`PatchForSPE`)
+rewrites each function's start-up code using register r11, which is only safe when GCC never
+keeps a value in r11 there. Without these options the 64-bit divide, `log10f`, `log2f` and
+`fputc` came out miscompiled.
+
 ## Licence
 
 heic.datatype and HEICDecode are licensed under the GNU Lesser General Public License version 3
